@@ -347,8 +347,11 @@ def _dispatch(path: str, payload: dict):
         _, conn = _stores()
         sid = str(payload.get("id", ""))
         action = payload.get("action")
-        if action == "load": return {"messages": load_chat_session(conn, sid)}
-        if action == "delete": delete_chat_session(conn, sid); return {"deleted": True}
+        if action == "load":
+            return {"messages": load_chat_session(conn, sid)}
+        if action == "delete":
+            delete_chat_session(conn, sid)
+            return {"deleted": True}
         return {"id": save_chat_session(conn, sid, str(payload.get("title", "Contract question")), payload.get("messages", []))}
     raise ValueError("Unknown API route.")
 

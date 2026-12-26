@@ -13,7 +13,7 @@ from src.risk.scanner import ScanResult
 from src.risk.risk_labels import RiskLabel, RiskLevel, ClauseCategory
 from src.obligations.extractor import ExtractionResult
 from src.obligations.obligation_labels import Obligation, ObligationType
-from src.utils.executive_summary import build_executive_summary, ExecutiveSummary
+from src.utils.executive_summary import build_executive_summary
 
 
 # ── Fixtures / builders ─────────────────────────────────────────────
@@ -27,10 +27,10 @@ def _make_label(clause_id, level, category=ClauseCategory.GENERAL, reason="r"):
 
 
 def _make_scan_result(labels):
-    high = sum(1 for l in labels if l.risk_level == RiskLevel.HIGH)
-    medium = sum(1 for l in labels if l.risk_level == RiskLevel.MEDIUM)
-    low = sum(1 for l in labels if l.risk_level == RiskLevel.LOW)
-    unknown = sum(1 for l in labels if l.risk_level == RiskLevel.UNKNOWN)
+    high = sum(1 for label in labels if label.risk_level == RiskLevel.HIGH)
+    medium = sum(1 for label in labels if label.risk_level == RiskLevel.MEDIUM)
+    low = sum(1 for label in labels if label.risk_level == RiskLevel.LOW)
+    unknown = sum(1 for label in labels if label.risk_level == RiskLevel.UNKNOWN)
     return ScanResult(
         source_name="c.pdf", total_clauses=len(labels),
         high_count=high, medium_count=medium, low_count=low, unknown_count=unknown,
@@ -124,7 +124,7 @@ class TestRiskAggregation:
             _make_label("S9", RiskLevel.HIGH),
         ]
         summary = build_executive_summary("c.pdf", _make_scan_result(labels), None)
-        assert [l.clause_id for l in summary.top_risks] == ["S5", "S2", "S9"]
+        assert [label.clause_id for label in summary.top_risks] == ["S5", "S2", "S9"]
 
     def test_no_high_risk_gives_empty_top_risks(self):
         labels = [_make_label("S1", RiskLevel.LOW), _make_label("S2", RiskLevel.MEDIUM)]

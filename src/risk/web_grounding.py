@@ -64,7 +64,7 @@ _root_dir = str(_Path(__file__).resolve().parent.parent.parent)
 if _root_dir not in _sys.path:
     _sys.path.insert(0, _root_dir)
 
-from src.risk.risk_labels import RiskLabel, RiskLevel
+from src.risk.risk_labels import RiskLabel, RiskLevel  # noqa: E402
 
 logger = logging.getLogger(__name__)
 
@@ -302,7 +302,7 @@ def ground_flagged_clauses(
         Dict keyed by f"{source_name}::{clause_id}" (matches your
         chunk store's composite ID convention) mapping to GroundingResult.
     """
-    flagged_risk = [l for l in labels if l.is_flagged]
+    flagged_risk = [label for label in labels if label.is_flagged]
 
     if not flagged_risk:
         return {}

@@ -59,7 +59,7 @@ _root_dir = str(Path(__file__).resolve().parent.parent.parent)
 if _root_dir not in sys.path:
     sys.path.insert(0, _root_dir)
 
-from src.pipeline.ocr import (
+from src.pipeline.ocr import (  # noqa: E402
     DEFAULT_OCR_DPI,
     DEFAULT_OCR_LANGUAGE,
     DEFAULT_OCR_TIMEOUT,

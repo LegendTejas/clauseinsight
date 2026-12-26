@@ -10,7 +10,6 @@ still covering the parsing and decision logic that actually breaks.
 
 from __future__ import annotations
 
-from pathlib import Path
 
 import pytest
 import pymupdf as fitz

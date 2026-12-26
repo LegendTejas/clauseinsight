@@ -20,14 +20,10 @@ from src.retrieval.retriever import (
     MIN_SIMILARITY_THRESHOLD,
 )
 from src.retrieval.context_builder import (
-    BuiltContext,
     build_context,
     build_qa_context,
     build_scanner_context,
     _format_chunk_block,
-    _build_context_header,
-    DEFAULT_TOKEN_BUDGET,
-    MAX_CHARS_PER_CHUNK,
 )
 
 

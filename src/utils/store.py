@@ -30,9 +30,11 @@ that's the only module that should be writing to the stores.
 
 from __future__ import annotations
 
+import json
 import logging
-import sqlite3
 import os
+import sqlite3
+import uuid
 from pathlib import Path
 
 import chromadb
@@ -396,9 +398,6 @@ def delete_contract(
 # ──────────────────────────────────────────────────────────────────
 # Chat Session Helpers
 # ──────────────────────────────────────────────────────────────────
-
-import json
-import uuid
 
 def save_chat_session(
     conn: sqlite3.Connection,

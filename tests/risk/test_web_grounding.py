@@ -257,7 +257,7 @@ class TestGroundHighRiskClauses:
 
     def test_empty_when_no_high_risk_labels(self, monkeypatch):
         from src.risk import web_grounding
-        medium_only = [l for l in self._make_labels() if l.risk_level != RiskLevel.HIGH]
+        medium_only = [label for label in self._make_labels() if label.risk_level != RiskLevel.HIGH]
         results = web_grounding.ground_high_risk_clauses(medium_only)
         assert results == {}
 

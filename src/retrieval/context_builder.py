@@ -45,7 +45,7 @@ their own system/user prompt structure.
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from .retriever import RetrievedChunk
 

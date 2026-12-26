@@ -275,8 +275,8 @@ class TestScannerHelpers:
         batch = self._make_batch()
         labels = _fallback_labels(batch, "agency.pdf")
         assert len(labels) == 2
-        assert all(l.risk_level == RiskLevel.UNKNOWN for l in labels)
-        assert all(l.source_name == "agency.pdf" for l in labels)
+        assert all(label.risk_level == RiskLevel.UNKNOWN for label in labels)
+        assert all(label.source_name == "agency.pdf" for label in labels)
 
     def test_sub_clause_filter_removes_sub_clauses(self):
         import re
@@ -336,33 +336,33 @@ class TestScannerIntegration:
         conn, source_name = ingested_contract
         result = scan_contract(source_name, conn=conn)
         assert result.total_clauses > 0
-        assert all(isinstance(l, RiskLabel) for l in result.labels)
+        assert all(isinstance(label, RiskLabel) for label in result.labels)
 
     def test_scan_all_labels_have_valid_risk_level(self, require_api_key, ingested_contract):
         from src.risk.scanner import scan_contract
         conn, source_name = ingested_contract
         result = scan_contract(source_name, conn=conn)
         valid = set(RiskLevel)
-        assert all(l.risk_level in valid for l in result.labels)
+        assert all(label.risk_level in valid for label in result.labels)
 
     def test_scan_all_labels_have_valid_category(self, require_api_key, ingested_contract):
         from src.risk.scanner import scan_contract
         conn, source_name = ingested_contract
         result = scan_contract(source_name, conn=conn)
         valid = set(ClauseCategory)
-        assert all(l.category in valid for l in result.labels)
+        assert all(label.category in valid for label in result.labels)
 
     def test_scan_labels_have_non_empty_reason(self, require_api_key, ingested_contract):
         from src.risk.scanner import scan_contract
         conn, source_name = ingested_contract
         result = scan_contract(source_name, conn=conn)
-        assert all(len(l.reason) > 10 for l in result.labels)
+        assert all(len(label.reason) > 10 for label in result.labels)
 
     def test_scan_labels_have_non_empty_action(self, require_api_key, ingested_contract):
         from src.risk.scanner import scan_contract
         conn, source_name = ingested_contract
         result = scan_contract(source_name, conn=conn)
-        assert all(len(l.recommended_action) > 5 for l in result.labels)
+        assert all(len(label.recommended_action) > 5 for label in result.labels)
 
     def test_scan_clauses_targeted(self, require_api_key, tmp_sqlite, populated_sqlite):
         """scan_clauses() should only classify the given clause IDs."""

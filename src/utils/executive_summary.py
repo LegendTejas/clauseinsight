@@ -42,10 +42,10 @@ _root_dir = str(_Path(__file__).resolve().parent.parent.parent)
 if _root_dir not in _sys.path:
     _sys.path.insert(0, _root_dir)
 
-from src.risk.scanner import ScanResult
-from src.risk.risk_labels import RiskLabel
-from src.obligations.extractor import ExtractionResult
-from src.obligations.obligation_labels import Obligation
+from src.risk.scanner import ScanResult  # noqa: E402
+from src.risk.risk_labels import RiskLabel  # noqa: E402
+from src.obligations.extractor import ExtractionResult  # noqa: E402
+from src.obligations.obligation_labels import Obligation  # noqa: E402
 
 
 # ──────────────────────────────────────────────────────────────────
@@ -159,7 +159,7 @@ def build_executive_summary(
         }
         # Document order (as scanner.py produced them) is already a
         # sensible "top" ordering — no re-sorting needed.
-        top_risks = [l for l in scan_result.labels if l.is_high_risk][:TOP_RISKS_COUNT]
+        top_risks = [label for label in scan_result.labels if label.is_high_risk][:TOP_RISKS_COUNT]
 
     upcoming_deadlines: list[Obligation] = []
     if extraction_result is not None:

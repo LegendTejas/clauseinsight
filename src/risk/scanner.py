@@ -78,7 +78,7 @@ _root_dir = str(_Path(__file__).resolve().parent.parent.parent)
 if _root_dir not in _sys.path:
     _sys.path.insert(0, _root_dir)
 
-from src.risk.risk_labels import (
+from src.risk.risk_labels import (  # noqa: E402
     CATEGORY_DEFINITIONS,
     RISK_LEVEL_DEFINITIONS,
     VALID_CATEGORIES,
@@ -88,7 +88,7 @@ from src.risk.risk_labels import (
     RiskLevel,
 )
 
-from src.utils.store import (
+from src.utils.store import (  # noqa: E402
     DEFAULT_SQLITE_PATH,
     get_all_chunks_for_contract,
     get_sqlite_connection,
@@ -531,10 +531,10 @@ def scan_contract(
             time.sleep(INTER_SCAN_SLEEP)
 
     # Tally counts
-    high   = sum(1 for l in all_labels if l.risk_level == RiskLevel.HIGH)
-    medium = sum(1 for l in all_labels if l.risk_level == RiskLevel.MEDIUM)
-    low    = sum(1 for l in all_labels if l.risk_level == RiskLevel.LOW)
-    unknown = sum(1 for l in all_labels if l.risk_level == RiskLevel.UNKNOWN)
+    high   = sum(1 for label in all_labels if label.risk_level == RiskLevel.HIGH)
+    medium = sum(1 for label in all_labels if label.risk_level == RiskLevel.MEDIUM)
+    low    = sum(1 for label in all_labels if label.risk_level == RiskLevel.LOW)
+    unknown = sum(1 for label in all_labels if label.risk_level == RiskLevel.UNKNOWN)
 
     elapsed = time.time() - t_start
     result = ScanResult(
@@ -631,7 +631,7 @@ if __name__ == "__main__":
 
     if result.labels:
         print(f"\nFlagged clauses ({result.flagged_count}):")
-        for label in sorted(result.labels, key=lambda l: l.risk_level.value):
+        for label in sorted(result.labels, key=lambda item: item.risk_level.value):
             if label.is_flagged:
                 print(f"\n  {label}")
                 print(f"    Reason : {label.reason}")

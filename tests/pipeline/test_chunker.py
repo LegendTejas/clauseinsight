@@ -7,8 +7,6 @@ Integration tests: test full chunking pipeline on real PDFs.
 
 from __future__ import annotations
 
-import math
-import pytest
 
 from src.pipeline.chunker import (
     Chunk,
@@ -18,7 +16,6 @@ from src.pipeline.chunker import (
     _extract_sub_clauses,
     _truncate_heading,
 )
-from src.pipeline.parser import ParsedDocument, PageContent
 
 
 # ── Chunk dataclass tests ──────────────────────────────────────────
@@ -62,19 +59,16 @@ class TestChunk:
 
 class TestTruncateHeading:
     def test_short_heading_unchanged(self):
-        from src.pipeline.chunker import _truncate_heading
         h = "Representations and Warranties"
         assert _truncate_heading(h) == h
 
     def test_long_heading_truncated(self):
-        from src.pipeline.chunker import _truncate_heading
         long_h = "word " * 20
         result = _truncate_heading(long_h)
         assert result.endswith("...")
         assert len(result.split()) <= 13  # 12 words + "..."
 
     def test_exactly_12_words_unchanged(self):
-        from src.pipeline.chunker import _truncate_heading
         h = "one two three four five six seven eight nine ten eleven twelve"
         assert not _truncate_heading(h).endswith("...")
 

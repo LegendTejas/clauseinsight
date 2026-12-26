@@ -7,16 +7,13 @@ Integration tests: require a real PDF file in legal_contracts/.
 
 from __future__ import annotations
 
-import io
 import pytest
 from pathlib import Path
-from unittest.mock import patch, MagicMock
 
 from src.pipeline.parser import (
     parse_pdf,
     ParsedDocument,
     PageContent,
-    PasswordProtectedError,
     CorruptedPDFError,
     ParsingError,
     _clean_text,

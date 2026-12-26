@@ -58,7 +58,7 @@ from __future__ import annotations
 import logging
 import math
 from dataclasses import dataclass, field
-from typing import Optional, Any, Sequence, Mapping, cast
+from typing import Optional, Any, Sequence, cast
 import chromadb
 from chromadb.api.types import Where
 from pathlib import Path
@@ -67,14 +67,14 @@ _root_dir = str(Path(__file__).resolve().parent.parent.parent)
 if _root_dir not in _sys.path:
     _sys.path.insert(0, _root_dir)
 
-from src.utils.store import (
+from src.utils.store import (  # noqa: E402
     DEFAULT_CHROMA_DIR,
     DEFAULT_SQLITE_PATH,
     get_chroma_collection,
     get_sqlite_connection,
     get_chunk_by_id,
 )
-from src.pipeline.embedder import embed_query
+from src.pipeline.embedder import embed_query  # noqa: E402
 
 logger = logging.getLogger(__name__)
 

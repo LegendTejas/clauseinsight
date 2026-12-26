@@ -75,14 +75,14 @@ _root_dir = str(_Path(__file__).resolve().parent.parent.parent)
 if _root_dir not in _sys.path:
     _sys.path.insert(0, _root_dir)
 
-from src.obligations.obligation_labels import (
+from src.obligations.obligation_labels import (  # noqa: E402
     OBLIGATION_TYPE_DEFINITIONS,
     VALID_OBLIGATION_TYPES,
     Obligation,
     ObligationType,
 )
 
-from src.utils.store import (
+from src.utils.store import (  # noqa: E402
     DEFAULT_SQLITE_PATH,
     get_all_chunks_for_contract,
     get_sqlite_connection,

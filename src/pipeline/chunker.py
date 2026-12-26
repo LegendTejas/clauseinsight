@@ -45,7 +45,6 @@ OUTPUT: list[Chunk]
 
 from __future__ import annotations
 
-import io
 import logging
 import re
 from dataclasses import dataclass, field
@@ -61,7 +60,7 @@ _root_dir = str(Path(__file__).resolve().parent.parent.parent)
 if _root_dir not in _sys.path:
     _sys.path.insert(0, _root_dir)
 
-from src.pipeline.parser import ParsedDocument, PageContent
+from src.pipeline.parser import ParsedDocument, PageContent  # noqa: E402
 
 logger = logging.getLogger(__name__)
 
@@ -925,9 +924,9 @@ if __name__ == "__main__":
 
     print(f"\nDocument: {parsed_doc.source_name}")
     print(f"Total chunks: {len(chunks)}")
-    print(f"\nFirst 8 chunks:")
+    print("\nFirst 8 chunks:")
     for c in chunks[:8]:
         print(f"  {c}")
-    print(f"\nLast 3 chunks:")
+    print("\nLast 3 chunks:")
     for c in chunks[-3:]:
         print(f"  {c}")

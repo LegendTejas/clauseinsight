@@ -44,7 +44,6 @@ and only processes new ones — safe to call multiple times.
 from __future__ import annotations
 
 import logging
-import os
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -59,9 +58,9 @@ _root_dir = str(Path(__file__).resolve().parent.parent.parent)
 if _root_dir not in _sys.path:
     _sys.path.insert(0, _root_dir)
 
-from src.pipeline.chunker import Chunk
+from src.pipeline.chunker import Chunk  # noqa: E402
 
-from src.utils.store import (
+from src.utils.store import (  # noqa: E402
     DEFAULT_CHROMA_DIR,
     DEFAULT_SQLITE_PATH,
     get_chroma_collection,
@@ -575,11 +574,11 @@ if __name__ == "__main__":
     parsed = parse_pdf(path)
     print(f"  -> {parsed.total_pages} pages, {parsed.total_word_count} words")
 
-    print(f"\nChunking...")
+    print("\nChunking...")
     chunks = chunk_document(parsed, source=path)
     print(f"  -> {len(chunks)} chunks")
 
-    print(f"\nEmbedding + storing...")
+    print("\nEmbedding + storing...")
     result = embed_and_store(chunks, source_name=parsed.source_name)
 
     print(f"\nResult: {result}")
@@ -588,7 +587,7 @@ if __name__ == "__main__":
     from src.utils.store import get_sqlite_connection, list_ingested_contracts
     conn = get_sqlite_connection()
     contracts = list_ingested_contracts(conn)
-    print(f"\nContracts in metadata store:")
+    print("\nContracts in metadata store:")
     for c in contracts:
         print(f"  {c['source_name']}: {c['chunk_count']} chunks, ingested {c['last_ingested']}")
     conn.close()
