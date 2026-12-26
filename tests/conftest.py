@@ -133,13 +133,15 @@ def tmp_sqlite(tmp_dir):
             id TEXT PRIMARY KEY, source_name TEXT NOT NULL,
             clause_id TEXT NOT NULL, heading TEXT, full_text TEXT,
             page_start INTEGER, page_end INTEGER, format_used TEXT,
-            char_count INTEGER, embedded_at TEXT DEFAULT (datetime('now'))
+            char_count INTEGER, ocr_confidence REAL,
+            embedded_at TEXT DEFAULT (datetime('now'))
         );
         CREATE INDEX IF NOT EXISTS idx_chunks_source ON chunks(source_name);
         CREATE TABLE IF NOT EXISTS ingestions (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             source_name TEXT NOT NULL, total_chunks INTEGER,
             embedded INTEGER, skipped INTEGER, failed INTEGER,
+            ocr_pages INTEGER, ocr_confidence REAL,
             ingested_at TEXT DEFAULT (datetime('now'))
         );
     """)

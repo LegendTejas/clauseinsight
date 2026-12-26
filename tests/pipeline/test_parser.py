@@ -243,3 +243,155 @@ class TestParsePDFAnyContract:
         doc = parse_pdf(any_contract_path)
         non_empty = [p for p in doc.pages if not p.is_empty]
         assert len(non_empty) > 0
+
+
+# ── OCR (per-page hybrid) tests ────────────────────────────────────
+#
+# These tests build a genuinely image-only PDF (a page rendered to a
+# bitmap and re-embedded) so the "no text layer" path is real rather than
+# simulated. The Tesseract call itself is monkeypatched at the parser's
+# seam, so the suite passes whether or not Tesseract is installed.
+
+
+def _make_scanned_pdf(dest: Path, width: int = 595, height: int = 842) -> Path:
+    """Write a PDF whose only page is a raster image — no text layer at all."""
+    import pymupdf as fitz
+
+    source = fitz.open()
+    page = source.new_page(width=width, height=height)
+    # Draw something so the page isn't pure white, then rasterise it.
+    page.draw_rect(fitz.Rect(50, 50, width - 50, height - 50), color=(0, 0, 0), width=2)
+    pix = page.get_pixmap(dpi=72)
+    source.close()
+
+    scanned = fitz.open()
+    target = scanned.new_page(width=width, height=height)
+    target.insert_image(target.rect, stream=pix.tobytes("png"))
+    scanned.save(str(dest))
+    scanned.close()
+    return dest
+
+
+class TestParsePDFOcr:
+    def test_scanned_pdf_reports_no_text_layer(self, tmp_dir):
+        """With OCR off, an image-only page is detected and stays empty."""
+        path = _make_scanned_pdf(tmp_dir / "scan.pdf")
+        doc = parse_pdf(path, ocr=False)
+
+        assert doc.likely_scanned is True
+        assert doc.ocr_requested is False
+        assert doc.ocr_available is False
+        assert doc.ocr_used is False
+        assert doc.ocr_mean_confidence is None
+        assert doc.pages[0].extraction_method == "text_layer"
+        assert doc.pages[0].ocr_confidence is None
+
+    def test_scanned_pdf_text_recovered_by_ocr(self, tmp_dir, monkeypatch):
+        """With a working OCR engine the same page gains text and confidence."""
+        from src.pipeline.ocr import OCRResult
+        from src.pipeline import parser as parser_mod
+
+        path = _make_scanned_pdf(tmp_dir / "scan.pdf")
+
+        monkeypatch.setattr(parser_mod, "is_ocr_available", lambda: True)
+        monkeypatch.setattr(
+            parser_mod, "ocr_page",
+            lambda *a, **k: OCRResult(
+                text="Section 4. The Company shall indemnify the Agent.",
+                confidence=88.5,
+                word_count=8,
+            ),
+        )
+
+        doc = parse_pdf(path, ocr=True)
+
+        assert doc.ocr_used is True
+        assert doc.ocr_page_count == 1
+        assert doc.ocr_page_numbers == [1]
+        assert doc.ocr_mean_confidence == 88.5
+        assert doc.total_word_count > 0
+
+        page = doc.pages[0]
+        assert page.extraction_method == "ocr"
+        assert page.was_ocr is True
+        assert page.ocr_confidence == 88.5
+        assert "indemnify" in page.text
+        # The source document was still a scan — that fact is preserved.
+        assert doc.likely_scanned is True
+
+    def test_ocr_failure_is_recorded_not_raised(self, tmp_dir, monkeypatch):
+        """One unreadable page must not abort the whole document."""
+        from src.pipeline.ocr import OCRError
+        from src.pipeline import parser as parser_mod
+
+        path = _make_scanned_pdf(tmp_dir / "scan.pdf")
+
+        monkeypatch.setattr(parser_mod, "is_ocr_available", lambda: True)
+        monkeypatch.setattr(
+            parser_mod, "ocr_page",
+            lambda *a, **k: (_ for _ in ()).throw(OCRError("tesseract crashed")),
+        )
+
+        doc = parse_pdf(path, ocr=True)  # must not raise
+
+        assert doc.ocr_used is False
+        assert doc.pages[0].ocr_error == "tesseract crashed"
+        assert doc.pages[0].extraction_method == "text_layer"
+
+    def test_ocr_not_invoked_on_pages_with_a_text_layer(self, tmp_dir, monkeypatch):
+        """The hybrid promise: pages with real text never pay OCR cost."""
+        import pymupdf as fitz
+        from src.pipeline import parser as parser_mod
+
+        path = tmp_dir / "typed.pdf"
+        doc = fitz.open()
+        page = doc.new_page()
+        # Long enough to clear OCR_MIN_TEXT_CHARS — a real page of prose, not a
+        # stub, so the "text layer wins" path is what is actually exercised.
+        page.insert_text(
+            (72, 72),
+            "Section 1. This agreement is a text-layer PDF and its words are "
+            "extracted directly, so the OCR engine must never be called.",
+        )
+        doc.save(str(path))
+        doc.close()
+
+        calls: list[int] = []
+
+        def _spy(fitz_page, **kwargs):
+            calls.append(1)
+            raise AssertionError("OCR must not run on a text-layer page")
+
+        monkeypatch.setattr(parser_mod, "is_ocr_available", lambda: True)
+        monkeypatch.setattr(parser_mod, "ocr_page", _spy)
+
+        doc = parse_pdf(path, ocr=True)
+
+        assert calls == []
+        assert doc.ocr_used is False
+        assert doc.likely_scanned is False
+
+    def test_ocr_env_flag_disables_ocr(self, tmp_dir, monkeypatch):
+        from src.pipeline import parser as parser_mod
+
+        path = _make_scanned_pdf(tmp_dir / "scan.pdf")
+        monkeypatch.setenv("OCR_ENABLED", "0")
+        monkeypatch.setattr(
+            parser_mod, "ocr_page",
+            lambda *a, **k: (_ for _ in ()).throw(AssertionError("should be disabled")),
+        )
+
+        doc = parse_pdf(path)  # ocr=None -> env var decides
+        assert doc.ocr_requested is False
+        assert doc.ocr_used is False
+
+    def test_ocr_availability_is_reflected_on_document(self, tmp_dir, monkeypatch):
+        from src.pipeline import parser as parser_mod
+
+        path = _make_scanned_pdf(tmp_dir / "scan.pdf")
+        monkeypatch.setattr(parser_mod, "is_ocr_available", lambda: False)
+
+        doc = parse_pdf(path, ocr=True)
+        assert doc.ocr_requested is True
+        assert doc.ocr_available is False
+        assert doc.ocr_used is False

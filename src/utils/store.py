@@ -101,7 +101,7 @@ def get_chroma_collection(
 
 
 def get_sqlite_connection(
-    db_path: Path = DEFAULT_SQLITE_PATH,
+    db_path: Path | str = DEFAULT_SQLITE_PATH,
 ) -> sqlite3.Connection:
     """
     Open (or create) the SQLite metadata database.
@@ -126,6 +126,10 @@ def get_sqlite_connection(
         page_end      INTEGER
         format_used   TEXT              — chunker strategy that produced this
         char_count    INTEGER
+        ocr_confidence REAL             — mean OCR confidence of the pages
+                                          this chunk spans (NULL when the
+                                          text came from the PDF's own
+                                          text layer)
         embedded_at   TEXT              — ISO timestamp (UTC)
 
     ingestions table — audit log, one row per embed_and_store() call:
@@ -134,6 +138,8 @@ def get_sqlite_connection(
         embedded      INTEGER
         skipped       INTEGER           — already existed (idempotency)
         failed        INTEGER
+        ocr_pages     INTEGER           — pages recovered by OCR
+        ocr_confidence REAL             — mean confidence across those pages
         ingested_at   TEXT
 
     Args:
@@ -144,6 +150,7 @@ def get_sqlite_connection(
         sqlite3.Connection with row_factory=sqlite3.Row set,
         so rows can be accessed by column name.
     """
+    db_path = Path(db_path)
     db_path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(db_path), check_same_thread=False)
     conn.row_factory = sqlite3.Row
@@ -161,6 +168,7 @@ def get_sqlite_connection(
             page_end      INTEGER,
             format_used   TEXT,
             char_count    INTEGER,
+            ocr_confidence REAL,
             embedded_at   TEXT DEFAULT (datetime('now'))
         );
 
@@ -177,6 +185,8 @@ def get_sqlite_connection(
             embedded      INTEGER,
             skipped       INTEGER,
             failed        INTEGER,
+            ocr_pages     INTEGER,
+            ocr_confidence REAL,
             ingested_at   TEXT DEFAULT (datetime('now'))
         );
 
@@ -187,9 +197,36 @@ def get_sqlite_connection(
             messages      TEXT
         );
     """)
+
+    # CREATE TABLE IF NOT EXISTS is a no-op on databases created before the
+    # OCR columns existed, so add them explicitly. Cheap (a PRAGMA per table)
+    # and idempotent, which beats asking users to delete their local DB.
+    _ensure_columns(
+        conn,
+        {
+            "chunks": {"ocr_confidence": "REAL"},
+            "ingestions": {"ocr_pages": "INTEGER", "ocr_confidence": "REAL"},
+        },
+    )
+
     conn.commit()
     logger.info("SQLite metadata store ready (path: %s)", db_path)
     return conn
+
+
+def _ensure_columns(
+    conn: sqlite3.Connection,
+    expected: dict[str, dict[str, str]],
+) -> None:
+    """Add any missing columns to existing tables (forward-only migration)."""
+    for table, columns in expected.items():
+        existing = {
+            row["name"] for row in conn.execute(f"PRAGMA table_info({table})")
+        }
+        for name, sql_type in columns.items():
+            if name not in existing:
+                conn.execute(f"ALTER TABLE {table} ADD COLUMN {name} {sql_type}")
+                logger.info("Migrated SQLite: added %s.%s", table, name)
 
 
 # ──────────────────────────────────────────────────────────────────

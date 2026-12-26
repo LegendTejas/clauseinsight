@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="ClauseInsight — read, question, and verify contract language with clause-level citations.">
+  <title>ClauseInsight — Contract intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body data-page="home">
+  <div class="ambient" aria-hidden="true">
+    <canvas id="tubes"></canvas>
+  </div>
+  <div class="ambient-scrim" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <main class="shell">
+    <header class="topbar" id="topbar">
+      <a class="brand" href="/index.html" aria-label="ClauseInsight home">
+        <span class="brand-mark">C</span>
+        <span class="brand-text">CLAUSE<span class="brand-lite">INSIGHT</span></span>
+      </a>
+
+      <nav class="nav" aria-label="Pages">
+        <a class="nav-link active" href="/index.html" aria-current="page">Home</a>
+        <a class="nav-link" href="/contracts.html">Contracts</a>
+        <a class="nav-link" href="/qa.html">Q&amp;A</a>
+        <a class="nav-link" href="/risk.html">Risk</a>
+        <a class="nav-link" href="/obligations.html">Obligations</a>
+        <a class="nav-link" href="/deadlines.html">Deadlines</a>
+      </nav>
+
+      <div class="top-actions">
+        <button type="button" class="key-button" id="api-key-button" aria-haspopup="dialog" aria-controls="api-key-dialog">Use your own OpenAI API key</button>
+        <span class="status mono"><i class="dot"></i> System ready</span>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow mono"><span class="spark">✳</span> Contract intelligence / workspace</div>
+        <h1 class="glitch" data-text="Understand">Understand<br>what you <em>sign.</em></h1>
+        <p class="hero-lede">Review agreements with clause-level answers, risk signals, and date-bound obligations — every response traceable to the page it came from.</p>
+        <div class="hero-actions">
+          <a class="primary-button magnetic" href="/contracts.html"><span class="label">Open your workspace</span><span class="arrow">↗</span></a>
+          <a class="text-link" href="/qa.html">Ask a contract <span>↗</span></a>
+        </div>
+        <dl class="stat-row">
+          <div><dt class="mono">Documents</dt><dd id="stat-docs">00</dd></div>
+          <div><dt class="mono">Clauses indexed</dt><dd id="stat-clauses">0</dd></div>
+          <div><dt class="mono">Pages mapped</dt><dd id="stat-pages">0</dd></div>
+        </dl>
+        <div class="cursor-hint mono"><i class="dot"></i> Move your cursor — the clause trails follow</div>
+      </div>
+    </section>
+
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>Clause-level retrieval</span><i>✳</i><span>Cited answers</span><i>✳</i><span>Risk signals</span><i>✳</i><span>Obligation dates</span><i>✳</i><span>Scanned PDF recovery</span><i>✳</i><span>Source first</span><i>✳</i>
+        <span>Clause-level retrieval</span><i>✳</i><span>Cited answers</span><i>✳</i><span>Risk signals</span><i>✳</i><span>Obligation dates</span><i>✳</i><span>Scanned PDF recovery</span><i>✳</i><span>Source first</span><i>✳</i>
+      </div>
+    </div>
+
+    <section class="capabilities" aria-label="What the workspace does">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow mono">Capability map / 01</div>
+          <h2>A review desk,<br>not a search box.</h2>
+        </div>
+        <p class="section-note">Every capability below reads from the same indexed clause store, so a question, a risk call, and a deadline all point at the same source text.</p>
+      </div>
+
+      <div class="bento">
+        <article class="b-card b-large" data-reveal>
+          <header><span class="mono">Retrieval</span><span class="chip mono">01</span></header>
+          <h3>Clause-level<br>answers</h3>
+          <p>Questions are matched against clause-sized chunks — not whole documents — so the answer can name the exact section it came from.</p>
+          <div class="bars" aria-hidden="true">
+            <i style="--h:38%"></i><i style="--h:62%"></i><i style="--h:46%"></i><i style="--h:88%" class="peak"></i><i style="--h:54%"></i><i style="--h:72%"></i><i style="--h:34%"></i><i style="--h:64%"></i><i style="--h:29%"></i><i style="--h:44%"></i>
+          </div>
+          <footer class="mono"><span>similarity · top-k</span><span class="ok">page + section attached</span></footer>
+        </article>
+
+        <article class="b-card b-tall" data-reveal>
+          <header><span class="mono">Signals</span><span class="chip mono">02</span></header>
+          <h3>Risk, in plain language</h3>
+          <p>Each clause returns a level, a reason, and a practical next step.</p>
+          <ul class="signal-list">
+            <li><i class="sw sw-high"></i><span><b>High</b><small class="mono">unlimited liability · auto-renewal</small></span></li>
+            <li><i class="sw sw-mid"></i><span><b>Medium</b><small class="mono">one-sided termination</small></span></li>
+            <li><i class="sw sw-low"></i><span><b>Low</b><small class="mono">standard confidentiality</small></span></li>
+            <li><i class="sw sw-unknown"></i><span><b>Unknown</b><small class="mono">needs human read</small></span></li>
+          </ul>
+        </article>
+
+        <article class="b-card b-accent" data-reveal>
+          <header><span class="mono">Principle</span><span class="chip mono">03</span></header>
+          <h3>Source first.</h3>
+          <p>No clause, no claim. Every answer carries the page it was lifted from.</p>
+          <span class="accent-glyph" aria-hidden="true">§</span>
+        </article>
+
+        <article class="b-card b-small" data-reveal>
+          <header><span class="mono">Ingestion</span><span class="chip mono">04</span></header>
+          <h3>Scanned PDFs</h3>
+          <p>OCR recovers text when a page has no extractable layer.</p>
+        </article>
+
+        <article class="b-card b-small" data-reveal>
+          <header><span class="mono">Tracking</span><span class="chip mono">05</span></header>
+          <h3>Obligations</h3>
+          <p>Renewal windows, notice periods, and dated duties in one list.</p>
+        </article>
+
+        <article class="b-card b-small" data-reveal>
+          <header><span class="mono">Review</span><span class="chip mono">06</span></header>
+          <h3>Batch control</h3>
+          <p>Choose how many clauses each model call handles, then scale.</p>
+        </article>
+
+        <article class="b-card b-small b-mono" data-reveal>
+          <header><span class="mono">Output</span><span class="chip mono">07</span></header>
+          <h3 class="mono-out">HUMAN<br>REVIEW<br>REQUIRED</h3>
+        </article>
+      </div>
+    </section>
+
+    <section class="tools" id="workspace">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow mono">Analysis tools / 02</div>
+          <h2>One page<br>per review.</h2>
+        </div>
+        <p class="section-note">Each review pass has its own workspace, so a scan is never buried under a chat window. They all read the same clause store.</p>
+      </div>
+
+      <div class="tool-grid">
+        <a class="tool-card" href="/qa.html" data-reveal>
+          <span class="tool-head"><span class="tool-index mono">01 / ask</span><span class="tool-symbol" aria-hidden="true">↗</span></span>
+          <span class="tool-title">Contract Q&amp;A</span>
+          <span class="tool-desc">Ask in plain English and get an answer supported by the matching clauses.</span>
+          <span class="tool-open mono">Open Q&amp;A <i>↗</i></span>
+        </a>
+
+        <a class="tool-card" href="/risk.html" data-reveal>
+          <span class="tool-head"><span class="tool-index mono">02 / review</span><span class="tool-symbol" aria-hidden="true">⌖</span></span>
+          <span class="tool-title">Risk scanner</span>
+          <span class="tool-desc">Classify clauses by risk, read the reasoning, and see the suggested next step.</span>
+          <span class="tool-open mono">Scan a contract <i>↗</i></span>
+        </a>
+
+        <a class="tool-card" href="/obligations.html" data-reveal>
+          <span class="tool-head"><span class="tool-index mono">03 / track</span><span class="tool-symbol" aria-hidden="true">◷</span></span>
+          <span class="tool-title">Obligations</span>
+          <span class="tool-desc">Pull every duty, notice period, and renewal term out of the agreement.</span>
+          <span class="tool-open mono">Find obligations <i>↗</i></span>
+        </a>
+
+        <a class="tool-card tool-accent" href="/deadlines.html" data-reveal>
+          <span class="tool-head"><span class="tool-index mono">04 / calendar</span><span class="tool-symbol" aria-hidden="true">→</span></span>
+          <span class="tool-title">Deadlines</span>
+          <span class="tool-desc">Only the date-bound obligations, sorted so nothing expires unnoticed.</span>
+          <span class="mono tool-foot">Dates first · review with context</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="method" id="workflow">
+      <div class="method-copy">
+        <div class="eyebrow mono">Method / 03</div>
+        <h2>From dense text<br>to <em>useful context.</em></h2>
+        <p>Three steps, one source of truth. Nothing in the workspace is generated without a clause behind it.</p>
+        <div class="method-steps">
+          <div class="method-step">
+            <span class="step-num mono">01</span>
+            <div><b>Ingest the agreement</b><small>Text extraction, OCR recovery when needed, then clause-aware chunking.</small></div>
+          </div>
+          <div class="method-step">
+            <span class="step-num mono">02</span>
+            <div><b>Choose a review pass</b><small>Question the contract, scan for risk, or extract obligations and dates.</small></div>
+          </div>
+          <div class="method-step">
+            <span class="step-num mono">03</span>
+            <div><b>Verify the citation</b><small>Open the cited clause and page to check the original wording yourself.</small></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="method-visual">
+        <div class="seal" aria-hidden="true">
+          <span class="seal-ring r1"></span>
+          <span class="seal-ring r2"></span>
+          <span class="seal-ring r3"></span>
+          <span class="seal-core">§</span>
+          <span class="seal-label mono">clause verified</span>
+        </div>
+        <figure class="principle-card">
+          <div class="mono principle-kicker">Product principle</div>
+          <blockquote>“If the clause cannot be cited, the answer is not given.”</blockquote>
+          <figcaption class="mono">ClauseInsight · retrieval contract</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span class="watermark" aria-hidden="true">CLAUSE</span>
+      <div class="footer-cta">
+        <div>
+          <div class="eyebrow mono">Start a review</div>
+          <h2>Read the part<br>that matters.</h2>
+        </div>
+        <a class="cta-button" href="/contracts.html"><span class="fill" aria-hidden="true"></span><span class="cta-label">Upload a contract</span><span class="cta-arrow">↗</span></a>
+      </div>
+
+      <div class="footer-cols">
+        <div class="footer-col">
+          <span class="mono col-kicker">Workspace</span>
+          <a href="/contracts.html">Contracts</a>
+          <a href="/qa.html">Contract Q&amp;A</a>
+          <a href="/risk.html">Risk scanner</a>
+        </div>
+        <div class="footer-col">
+          <span class="mono col-kicker">Tracking</span>
+          <a href="/obligations.html">Obligations</a>
+          <a href="/deadlines.html">Deadlines</a>
+          <a href="https://github.com/LegendTejas/clauseinsight" target="_blank" rel="noreferrer">Repository</a>
+        </div>
+        <div class="footer-col footer-social">
+          <span class="mono col-kicker">Elsewhere</span>
+          <div class="social-row">
+            <a class="social" href="https://github.com/LegendTejas/clauseinsight" target="_blank" rel="noreferrer" aria-label="GitHub">GH</a>
+            <a class="social" href="mailto:hello@clauseinsight.app" aria-label="Email">@</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span class="mono">Clauseinsight / document workspace</span>
+        <span class="mono">© 2026 ClauseInsight</span>
+        <span class="mono">AI output requires human review</span>
+      </div>
+    </footer>
+  </main>
+
+  <div class="modal-backdrop" id="api-key-dialog" hidden>
+    <div class="modal modal-confirm" role="dialog" aria-modal="true" aria-labelledby="api-key-title">
+      <button type="button" class="modal-close" id="api-key-close" aria-label="Close">×</button>
+      <span class="modal-kicker">Your own API key</span>
+      <h2 id="api-key-title">Use your OpenAI key</h2>
+      <p class="modal-sub">Paste your own OpenAI API key. This browser sends it with every question, risk scan, obligation run and upload. If you do not add one, the server's default key from <code>.env</code> is used.</p>
+      <form id="api-key-form" autocomplete="off">
+        <label class="field-label" for="api-key-input">OpenAI API key</label>
+        <input class="text-input key-input" id="api-key-input" type="password" placeholder="sk-…" autocomplete="off" spellcheck="false">
+        <p class="key-note" id="api-key-status"></p>
+        <div class="modal-actions">
+          <button class="ghost-button" id="api-key-clear" type="button">Use server default</button>
+          <button class="ghost-button" id="api-key-cancel" type="button">Cancel</button>
+          <button class="action-button" id="api-key-save" type="submit">Save and use</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

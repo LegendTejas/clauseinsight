@@ -94,6 +94,12 @@ class Chunk:
     page_start: int
     page_end: int
     format_used: FormatType
+
+    # Mean OCR confidence (0-100) of the pages this clause spans, or None
+    # when every page it covers came from the PDF's own text layer.
+    # Set in bulk after chunking — see _apply_ocr_confidence().
+    ocr_confidence: float | None = None
+
     char_count: int = field(init=False)
 
     def __post_init__(self) -> None:
@@ -116,15 +122,18 @@ class Chunk:
 # ──────────────────────────────────────────────────────────────────
 
 # Agency Agreement: "Section 4. Representations and Warranties..."
+# OCR-tolerant on purpose: Tesseract sometimes reads "Section 4 ." or puts
+# extra spaces around the number, and a stray space must not cost the whole
+# document its structure.
 _RE_SECTION_N = re.compile(
-    r'^(Section\s+\d+)\.\s*([A-Z][^\n]*)',
+    r'^(Section\s*\d+)\s*[.:]\s*([A-Z][^\n]*)',
     re.MULTILINE
 )
 
 # Affiliate Agreement: "3. Referral Fee" or "5.Term of this Agreement"
 # The \xa0 is a non-breaking space — the Chase PDF uses it between number and title
 _RE_BARE_N = re.compile(
-    r'^(\d+)[\.\xa0]\s*([A-Za-z][^\n]{0,80})',
+    r'^(\d+)\s*[\.\xa0:]\s*([A-Za-z][^\n]{0,80})',
     re.MULTILINE
 )
 
@@ -145,6 +154,23 @@ _RE_SEC_MARKUP = re.compile(r'<SEC-(?:DOCUMENT|HEADER)|<XBRL>', re.IGNORECASE)
 
 # Minimum hits for a pattern to be considered the "dominant" format
 _FORMAT_THRESHOLD = 3
+
+
+def _normalise_for_detection(text: str) -> str:
+    """
+    A whitespace-tolerant view of the text used only for format detection.
+
+    OCR introduces noise the text layer never had: words hyphenated across
+    line breaks ("indemni-\nfy"), non-breaking spaces, and ragged leading or
+    trailing whitespace. Detection regexes anchor at `^`, so a single stray
+    space before "Section 2." would hide an entire heading. This normalises
+    just the sample the detector looks at — chunk text itself is left exactly
+    as parsed, so citations still quote the contract verbatim.
+    """
+    cleaned = text.replace("\r\n", "\n").replace("\xa0", " ")
+    # Re-join words Tesseract hyphenated at a line end.
+    cleaned = re.sub(r"-\s*\n\s*", "", cleaned)
+    return "\n".join(line.strip() for line in cleaned.splitlines())
 
 
 # ──────────────────────────────────────────────────────────────────
@@ -168,7 +194,7 @@ def detect_format(doc: ParsedDocument, fitz_doc: fitz.Document) -> FormatType:
     """
     # Sample first 10 pages (or all pages if short doc)
     sample_pages = doc.pages[:10]
-    sample_text = "\n".join(p.text for p in sample_pages)
+    sample_text = _normalise_for_detection("\n".join(p.text for p in sample_pages))
 
     # Reject: SEC EDGAR filing — not a contract at all
     if _RE_SEC_MARKUP.search(sample_text):
@@ -310,11 +336,41 @@ def chunk_document(
 
     # Filter empty chunks and return
     result = [c for c in chunks if not c.is_empty]
+    _apply_ocr_confidence(result, parsed)
     logger.info(
         "'%s' → %d chunks produced (format: %s, sub_clauses: %s)",
         parsed.source_name, len(result), fmt, include_sub_clauses
     )
     return result
+
+
+def _apply_ocr_confidence(chunks: list[Chunk], parsed: ParsedDocument) -> None:
+    """
+    Annotate each chunk with the OCR confidence of the pages it spans.
+
+    Done as a post-pass instead of at every Chunk() construction site
+    because OCR confidence is a property of the pages, not of the chunking
+    strategy — this keeps all four chunkers free of OCR concerns.
+
+    Chunks with no OCR'd pages keep None, which is the honest answer: their
+    text came from the PDF's text layer and confidence does not apply.
+    """
+    page_confidence = {
+        page.page_number: page.ocr_confidence
+        for page in parsed.pages
+        if page.ocr_confidence is not None
+    }
+    if not page_confidence:
+        return
+
+    for chunk in chunks:
+        scores = [
+            page_confidence[n]
+            for n in range(chunk.page_start, chunk.page_end + 1)
+            if n in page_confidence
+        ]
+        if scores:
+            chunk.ocr_confidence = round(sum(scores) / len(scores), 1)
 
 
 # ──────────────────────────────────────────────────────────────────

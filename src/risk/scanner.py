@@ -229,7 +229,9 @@ def _make_openai_client() -> openai.OpenAI:
         load_dotenv()
     except ImportError:
         pass
-    api_key = os.environ.get("OPENAI_API_KEY")
+    from src.utils.api_key import active_api_key
+
+    api_key = active_api_key()
     if not api_key:
         raise EnvironmentError(
             "OPENAI_API_KEY environment variable is not set."

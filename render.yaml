@@ -1,0 +1,24 @@
+# Render Blueprint — deploys ClauseInsight as a free Docker web service.
+# In Render: New > Blueprint, pick this repo, then enter OPENAI_API_KEY.
+services:
+  - type: web
+    name: clauseinsight
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    autoDeployTrigger: commit
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false          # you enter this secret in the Render dashboard
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 10000
+      - key: MAX_UPLOAD_MB
+        value: 50
+      - key: OCR_ENABLED
+        value: 1

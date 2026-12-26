@@ -98,6 +98,14 @@ jobs:
         with:
           python-version: "3.13"
 
+      # OCR tests run against the real engine when it is present, so install
+      # the binary that pytesseract would otherwise wrap. Without this the
+      # real-OCR tests skip and only the mocked path is covered in CI.
+      - name: Install Tesseract (scanned-PDF OCR)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends tesseract-ocr
+
       - name: Install project dependencies
         run: pip install -r requirements.txt
 
@@ -122,6 +130,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+
+      - name: Install Tesseract (scanned-PDF OCR)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends tesseract-ocr
 
       - name: Install project dependencies
         run: pip install -r requirements.txt

@@ -143,7 +143,9 @@ def _make_openai_client() -> openai.OpenAI:
     except ImportError:
         pass  # python-dotenv not installed; rely on real env vars
 
-    api_key = os.environ.get("OPENAI_API_KEY")
+    from src.utils.api_key import active_api_key
+
+    api_key = active_api_key()
     if not api_key:
         raise EnvironmentError(
             "OPENAI_API_KEY environment variable is not set. "
@@ -251,7 +253,8 @@ def embed_query(query_text: str) -> list[float]:
     if vectors is None:
         raise RuntimeError(
             f"Failed to embed query after {MAX_RETRIES} retries. "
-            "Check OPENAI_API_KEY and network connectivity."
+            "Check OPENAI_API_KEY and network connectivity. "
+            "If you entered your own key on the home page, check that the key is valid."
         )
     return vectors[0]
 
@@ -362,20 +365,7 @@ def embed_and_store(
         collection.add(
             ids=batch_ids,
             embeddings=cast(Any, vectors),
-            metadatas=[
-                {
-                    "source_name":  source_name,
-                    "clause_id":    c.clause_id,
-                    "heading":      c.heading,
-                    "page_start":   c.page_start,
-                    "page_end":     c.page_end,
-                    "format_used":  c.format_used,
-                    "char_count":   c.char_count,
-                    # Short preview for display without a SQLite roundtrip
-                    "text_preview": c.text[:200],
-                }
-                for c in batch
-            ],
+            metadatas=[_chunk_metadata(source_name, c) for c in batch],
             # ChromaDB `documents` field: heading or clause_id for quick display.
             # Full text is authoritative in SQLite — not duplicated here.
             documents=[c.heading or c.clause_id for c in batch],
@@ -386,8 +376,8 @@ def embed_and_store(
             """
             INSERT OR IGNORE INTO chunks
                 (id, source_name, clause_id, heading, full_text,
-                 page_start, page_end, format_used, char_count)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 page_start, page_end, format_used, char_count, ocr_confidence)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             [
                 (
@@ -400,6 +390,7 @@ def embed_and_store(
                     c.page_end,
                     c.format_used,
                     c.char_count,
+                    c.ocr_confidence,
                 )
                 for c, cid in zip(batch, batch_ids)
             ],
@@ -420,7 +411,11 @@ def embed_and_store(
             time.sleep(INTER_BATCH_SLEEP)
 
     elapsed = time.time() - t_start
-    _log_ingestion(conn, source_name, len(chunks), embedded_count, skipped, failed_count)
+    ocr_pages, ocr_confidence = _ocr_summary(chunks)
+    _log_ingestion(
+        conn, source_name, len(chunks), embedded_count, skipped, failed_count,
+        ocr_pages=ocr_pages, ocr_confidence=ocr_confidence,
+    )
 
     result = EmbedResult(
         source_name=source_name,
@@ -438,6 +433,55 @@ def embed_and_store(
 # Internal helpers
 # ──────────────────────────────────────────────────────────────────
 
+def _ocr_summary(chunks: list[Chunk]) -> tuple[int, float | None]:
+    """
+    Summarise OCR quality for the ingestions audit log.
+
+    Derived from the chunks rather than passed in from the parser so that
+    embed_and_store() stays callable with nothing but chunks — including by
+    sync_sqlite_to_chroma(), which has no ParsedDocument in hand.
+
+    Returns (number of distinct pages that were OCR'd, mean confidence) or
+    (0, None) when the whole contract came from its text layer.
+    """
+    scored = [c for c in chunks if c.ocr_confidence is not None]
+    if not scored:
+        return 0, None
+
+    pages = {n for c in scored for n in range(c.page_start, c.page_end + 1)}
+    mean = sum(c.ocr_confidence for c in scored) / len(scored)  # type: ignore[misc]
+    return len(pages), round(mean, 1)
+
+
+def _chunk_metadata(source_name: str, chunk: Chunk) -> dict[str, Any]:
+    """
+    Build the ChromaDB metadata record for one chunk.
+
+    `source` and `page` live here because every citation the retriever
+    produces is rebuilt from metadata alone — an OCR'd clause must carry the
+    same page number a text-layer clause would, plus its confidence, or the
+    UI cannot say "this citation came from a page we had to OCR".
+
+    Chroma metadata cannot hold None, so a text-layer chunk stores -1.0
+    instead: distinguishable from a genuine 0.0 confidence (an OCR'd page
+    where nothing was recognised).
+    """
+    return {
+        "source_name":  source_name,
+        "clause_id":    chunk.clause_id,
+        "heading":      chunk.heading,
+        "page_start":   chunk.page_start,
+        "page_end":     chunk.page_end,
+        "format_used":  chunk.format_used,
+        "char_count":   chunk.char_count,
+        "ocr_confidence": (
+            chunk.ocr_confidence if chunk.ocr_confidence is not None else -1.0
+        ),
+        # Short preview for display without a SQLite roundtrip
+        "text_preview": chunk.text[:200],
+    }
+
+
 def _log_ingestion(
     conn: sqlite3.Connection,
     source_name: str,
@@ -445,14 +489,19 @@ def _log_ingestion(
     embedded: int,
     skipped: int,
     failed: int,
+    *,
+    ocr_pages: int = 0,
+    ocr_confidence: float | None = None,
 ) -> None:
     """Write one row to the ingestions audit log in SQLite."""
     conn.execute(
         """
-        INSERT INTO ingestions (source_name, total_chunks, embedded, skipped, failed)
-        VALUES (?, ?, ?, ?, ?)
+        INSERT INTO ingestions
+            (source_name, total_chunks, embedded, skipped, failed,
+             ocr_pages, ocr_confidence)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
         """,
-        (source_name, total, embedded, skipped, failed),
+        (source_name, total, embedded, skipped, failed, ocr_pages, ocr_confidence),
     )
     conn.commit()
 

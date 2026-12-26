@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Ask questions about your contract and get answers grounded in cited clauses.">
+  <title>Contract Q&amp;A — ClauseInsight</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body data-page="qa">
+  <div class="grain" aria-hidden="true"></div>
+
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/index.html" aria-label="ClauseInsight home">
+        <span class="brand-mark">C</span>
+        <span class="brand-text">CLAUSE<span class="brand-lite">INSIGHT</span></span>
+      </a>
+
+      <nav class="nav" aria-label="Pages">
+        <a class="nav-link" href="/index.html">Home</a>
+        <a class="nav-link" href="/contracts.html">Contracts</a>
+        <a class="nav-link active" href="/qa.html" aria-current="page">Q&amp;A</a>
+        <a class="nav-link" href="/risk.html">Risk</a>
+        <a class="nav-link" href="/obligations.html">Obligations</a>
+        <a class="nav-link" href="/deadlines.html">Deadlines</a>
+      </nav>
+
+      <div class="top-actions">
+        <span class="status mono"><i class="dot"></i> System ready</span>
+      </div>
+    </header>
+
+    <section class="page page-tool">
+      <div class="page-head">
+        <div class="eyebrow mono"><a href="/index.html">Home</a> / Analysis tools / 01</div>
+        <h1>Ask the <em>contract.</em></h1>
+        <p class="page-lede">Keep a conversation going in plain English. Every reply stays on the thread, built from the clauses that match it, with the page each clause came from.</p>
+      </div>
+
+      <div class="no-contracts" id="no-contracts" hidden>
+        <div>
+          <b>No contracts indexed yet.</b>
+          <p>Upload a PDF first — every analysis tool reads from the same clause store.</p>
+        </div>
+        <a class="action-button" href="/contracts.html">Upload a contract ↗</a>
+      </div>
+
+      <section class="results chat-shell" aria-label="Conversation">
+        <div class="results-head">
+          <span class="mono results-kicker">Conversation</span>
+          <span class="mono results-note" id="results-note">Nothing asked yet</span>
+        </div>
+        <div class="results-body chat-body">
+          <div class="output-placeholder" id="placeholder">
+            <span class="glyph" aria-hidden="true">§</span>
+            <b>Start a conversation</b>
+            <p>Ask a question below. Your question and the answer stay here, so you can follow up without losing the thread.</p>
+          </div>
+          <div id="result" class="chat-log" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <form class="control-bar chat-composer" id="tool-form" novalidate>
+        <div class="control control-wide">
+          <label class="field-label" for="query">Your question</label>
+          <textarea class="text-input" id="query" rows="3" placeholder="For example: How much notice is required to terminate this agreement?"></textarea>
+        </div>
+        <div class="control-qa-row">
+          <div class="control">
+            <label class="field-label" for="contract-select">Search scope</label>
+            <select class="select" id="contract-select"></select>
+          </div>
+          <div class="control control-narrow">
+            <label class="field-label" for="batch">Clauses to retrieve</label>
+            <select class="select" id="batch"><option>3</option><option selected>5</option><option>7</option><option>10</option></select>
+          </div>
+          <button class="action-button" id="run-button" type="submit">Send <span>↗</span></button>
+        </div>
+        <div class="composer-foot">
+          <p class="panel-hint mono">⌘ / Ctrl + Enter sends · the thread stays until you clear it</p>
+          <button class="ghost-button" id="clear-chat" type="button" disabled>Clear responses</button>
+        </div>
+      </form>
+    </section>
+
+    <footer class="footer footer-page">
+      <div class="footer-bottom">
+        <span class="mono">Clauseinsight / contract Q&amp;A</span>
+        <span class="mono">© 2026 ClauseInsight</span>
+        <span class="mono">AI output requires human review</span>
+      </div>
+    </footer>
+  </main>
+
+  <div class="modal-backdrop" id="clear-dialog" hidden>
+    <div class="modal modal-confirm" role="dialog" aria-modal="true" aria-labelledby="clear-dialog-title">
+      <span class="modal-kicker">Clear all responses</span>
+      <h2 id="clear-dialog-title">Clear this conversation?</h2>
+      <p class="modal-sub">Every question and answer on this thread will be removed from the page. Your contracts and clauses stay exactly as they are.</p>
+      <div class="modal-actions">
+        <button class="ghost-button" id="clear-cancel" type="button">Cancel</button>
+        <button class="action-button is-danger" id="clear-confirm" type="button">Clear all responses</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

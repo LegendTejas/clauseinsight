@@ -364,8 +364,11 @@ def _format_chunk_block(chunk: RetrievedChunk, body: str) -> str:
     header = (
         f"[CLAUSE: {chunk.clause_id} | "
         f"{chunk.source_name} | "
-        f"{pages} | "
-        f"relevance: {chunk.similarity_score:.3f}]"
+        f"{pages}"
+        # similarity_score == 0 means the chunk was not selected by
+        # similarity search (e.g. a document overview), so the relevance
+        # tag would be misleading noise for the LLM.
+        + (f" | relevance: {chunk.similarity_score:.3f}]" if chunk.similarity_score > 0 else "]")
     )
     return f"{header}\n{body}"
 
@@ -381,7 +384,7 @@ def _build_context_header(query: str) -> str:
     if not query:
         return ""
     return (
-        f"The following contract clauses are relevant to the question:\n"
+        f"The following contract excerpts relate to the question:\n"
         f"QUESTION: {query}\n\n"
         f"CONTRACT CLAUSES:\n\n"
     )

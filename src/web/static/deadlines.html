@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="See the dated obligations in a contract, sorted so nothing expires unnoticed.">
+  <title>Deadlines — ClauseInsight</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body data-page="deadlines">
+  <div class="grain" aria-hidden="true"></div>
+
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/index.html" aria-label="ClauseInsight home">
+        <span class="brand-mark">C</span>
+        <span class="brand-text">CLAUSE<span class="brand-lite">INSIGHT</span></span>
+      </a>
+
+      <nav class="nav" aria-label="Pages">
+        <a class="nav-link" href="/index.html">Home</a>
+        <a class="nav-link" href="/contracts.html">Contracts</a>
+        <a class="nav-link" href="/qa.html">Q&amp;A</a>
+        <a class="nav-link" href="/risk.html">Risk</a>
+        <a class="nav-link" href="/obligations.html">Obligations</a>
+        <a class="nav-link active" href="/deadlines.html" aria-current="page">Deadlines</a>
+      </nav>
+
+      <div class="top-actions">
+        <span class="status mono"><i class="dot"></i> System ready</span>
+      </div>
+    </header>
+
+    <section class="page page-tool">
+      <div class="page-head">
+        <div class="eyebrow mono"><a href="/index.html">Home</a> / Analysis tools / 04</div>
+        <h1>Nothing <em>expires</em> unnoticed.</h1>
+        <p class="page-lede">Only the date-bound obligations, in chronological order. Period-based terms stay on the Obligations page.</p>
+      </div>
+
+      <div class="no-contracts" id="no-contracts" hidden>
+        <div>
+          <b>No contracts indexed yet.</b>
+          <p>Upload a PDF first — every analysis tool reads from the same clause store.</p>
+        </div>
+        <a class="action-button" href="/contracts.html">Upload a contract ↗</a>
+      </div>
+
+      <form class="control-bar" id="tool-form" novalidate>
+        <div class="control">
+          <label class="field-label" for="contract-select">Contract to check</label>
+          <select class="select" id="contract-select"></select>
+        </div>
+        <label class="checkline"><input type="checkbox" id="top-only" checked> Top-level clauses only</label>
+        <div class="control control-narrow">
+          <label class="field-label" for="batch">Clauses per model call</label>
+          <select class="select" id="batch"><option>3</option><option selected>5</option><option>7</option><option>10</option></select>
+        </div>
+        <button class="action-button" id="run-button" type="submit">List deadlines <span>↗</span></button>
+      </form>
+
+      <section class="results" aria-label="Deadlines">
+        <div class="results-head">
+          <span class="mono results-kicker">Deadlines</span>
+          <span class="mono results-note" id="results-note">Nothing checked yet</span>
+        </div>
+        <div class="results-body">
+          <div class="output-placeholder" id="placeholder">
+            <span class="glyph" aria-hidden="true">→</span>
+            <b>Your deadline list appears here</b>
+            <p>Dated obligations are sorted first, so the next expiry is always at the top.</p>
+          </div>
+          <div id="result" aria-live="polite"></div>
+        </div>
+      </section>
+    </section>
+
+    <footer class="footer footer-page">
+      <div class="footer-bottom">
+        <span class="mono">Clauseinsight / deadlines</span>
+        <span class="mono">© 2026 ClauseInsight</span>
+        <span class="mono">AI output requires human review</span>
+      </div>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

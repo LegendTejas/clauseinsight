@@ -9,6 +9,17 @@
 # import as: import fitz
 pymupdf==1.27.2.3
 
+# ── OCR (scanned PDF pages) ──────────────────────────────────────
+# pytesseract wraps the Tesseract engine for image inputs; the PDF OCR
+# path drives the `tesseract` binary directly (src/pipeline/ocr.py).
+# Either way Tesseract itself is a SYSTEM package, not a pip dependency:
+#   Debian/Ubuntu: apt-get install tesseract-ocr
+#   macOS:         brew install tesseract
+#   Windows:       https://github.com/UB-Mannheim/tesseract/wiki
+# Pillow is needed by pytesseract to hand it an image object.
+pytesseract==0.3.13
+Pillow==12.3.0
+
 # ── Vector Store ─────────────────────────────────────────────────
 # ChromaDB: local vector database, stores embeddings + metadata
 # No external account needed — runs on your machine
@@ -41,17 +52,11 @@ tenacity==9.1.4
 # NEVER hardcode API keys — always use this
 python-dotenv==1.2.2
 
-# ── Streamlit UI ─────────────────────────────────────────────────
-# The web app frontend — every screen the user sees
-streamlit==1.58.0
-
-# Extra UI components: metric cards, colored headers, badges
-# Used for the Risk Dashboard (High/Medium/Low visual display)
-streamlit-extras==1.6.0
+# ── Browser application ──────────────────────────────────────────
+# Uses Python's standard-library HTTP server; no UI framework required.
 
 # ── Data Handling ─────────────────────────────────────────────────
-# Risk results are stored as a DataFrame and displayed as a table
-# Also useful for building the eval Q&A set (20+ pairs)
+# Data handling used by analysis and evaluation workflows
 pandas==3.0.3
 
 # ── Dev Caching ───────────────────────────────────────────────────

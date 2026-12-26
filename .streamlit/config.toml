@@ -1,7 +1,0 @@
-[browser]
-gatherUsageStats = false
-
-[theme]
-base = "dark"
-primaryColor = "#4F46E5"
-font = "sans serif"
