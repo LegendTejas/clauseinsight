@@ -16,7 +16,7 @@
 [![OpenAI](https://img.shields.io/badge/OpenAI-412991?logo=openai&logoColor=white)](https://platform.openai.com/)
 [![ChromaDB](https://img.shields.io/badge/ChromaDB-6851FB)](https://www.trychroma.com/)
 [![MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/330%2B%20Tests-Passing-success)](tests/)
+[![Tests](https://img.shields.io/badge/420%2B%20Tests-Passing-success)](tests/)
 
 </div>
 
@@ -24,8 +24,12 @@
 
 ## ▶️ Demo
 
-- **Live Deployment**: [Coming Soon]
-- **Video Walkthrough**: [Coming Soon]
+- **Live App**: [clauseinsight.onrender.com](https://clauseinsight.onrender.com/)
+- **Video Walkthrough**: Coming soon
+
+> Hosted on the Render free plan. The app sleeps after 15 minutes with no
+> traffic, so the first visit can take about a minute. Uploaded contracts are
+> cleared on restart or redeploy.
 
 ---
 
@@ -50,7 +54,8 @@ The issue isn't carelessness — legal language is deliberately dense, contracts
 | 🌐 | **Web-Grounded Risk Validation** | For every `HIGH` and `MEDIUM` risk clause, searches the live web (DuckDuckGo, zero cost, no API key) for supporting sources — so a risk flag isn't just the model's opinion. |
 | 🕒 | **Persistent Chat History** | Every Q&A session is saved to SQLite with an auto-generated title. Close the tab, come back tomorrow, pick up exactly where you left off. |
 | 🔄 | **Self-Healing Vector Store** | A background thread reconciles SQLite and ChromaDB on startup — switch embedding models or lose your `data/chroma/` folder, and it quietly re-syncs. |
-| 🎨 | **Browser Workspace** | Obsidian and lime interface for contract ingestion, cited Q&A, risk review, and obligation extraction. |
+| 🔎 | **Scanned PDF Support (OCR)** | Pages with no text layer are rendered and read with Tesseract, so scanned contracts still get citations, risk levels, and deadlines. |
+| 🎨 | **Browser Workspace** | Obsidian and lime interface for contract ingestion, cited Q&A, risk review, and obligation extraction. Each visitor can also paste their own OpenAI key. |
 
 ---
 
@@ -78,7 +83,8 @@ flowchart TD
     U(["👤 User"]) --> UI["🖥️ Browser Workspace<br/>Upload · Q&A · Risk Scanner · Obligations"]
 
     UI -->|PDF| PARSE["📄 Parser<br/>PyMuPDF · page-accurate text"]
-    PARSE --> CHUNK["✂️ Chunker<br/>4 format strategies:<br/>section_n · bare_n · onenda_table · fallback_prose"]
+    PARSE --> OCR["🔎 OCR<br/>Tesseract · scanned pages only"]
+    OCR --> CHUNK["✂️ Chunker<br/>4 format strategies:<br/>section_n · bare_n · onenda_table · fallback_prose"]
     CHUNK --> EMBED["🧬 Embedder<br/>text-embedding-3-small · 1536-dim"]
 
     EMBED --> CHROMA[("ChromaDB<br/>vector store")]
@@ -110,7 +116,7 @@ flowchart TD
     classDef ext fill:#e2e8f0,stroke:#475569,color:#000
 
     class UI ui
-    class PARSE,CHUNK,EMBED,RETRIEVE,CTX pipe
+    class PARSE,OCR,CHUNK,EMBED,RETRIEVE,CTX pipe
     class CHROMA,SQLITE store
     class SCANNER,GROUND,OBLIG risk
     class LLM_QA,LLM_RISK,LLM_OBLIG ext
@@ -133,6 +139,7 @@ An architecture diagram can also be found in **[​docs/architecture_clauseinsig
 | **LLM** | OpenAI `gpt-4o-mini` | Reliable structured JSON output at a good speed/cost balance. |
 | **Web Search** | DuckDuckGo via `ddgs` | Grounds risk flags in real sources — free, no API key, no signup. |
 | **Frontend** | HTML, CSS, and JavaScript served by the Python application | Browser-native interactions with no frontend build step. |
+| **Hosting** | Render (Docker, free plan) | Runs the Python server and Tesseract in one container; auto-deploys on every push to `main`. |
 
 ---
 
@@ -165,17 +172,17 @@ ClauseInsight/
 │   │   ├── server.py               HTTP server, jobs, upload and PDF endpoints
 │   │   ├── qa.py                   Cited Q&A with the OpenAI model
 │   │   ├── pdf_view.py             Renders PDF pages with clause highlights
-│   │   └── static/                 index.html, app.js, styles.css
+│   │   └── static/                 index.html, app.js, styles.css, other pages, vendor/
 │   └── utils/
 │       ├── store.py                ChromaDB + SQLite connection helpers
 │       ├── api_key.py              Per-request OpenAI key override
 │       └── logger.py               Centralised logging
-├── docs/adr/                   # Architecture Decision Records
+├── docs/                       # Architecture notes and ADRs (docs/adr/)
 ├── data/                           Local storage (created at runtime, gitignored)
 │   ├── chroma/                     Vector database storage
 │   ├── uploads/                    Uploaded PDFs for the viewer
 │   └── metadata.db                 SQLite metadata
-├── tests/                      # 280+ tests, mirrors src/ structure
+├── tests/                      # 420+ tests, mirrors src/ structure
 ├── legal_contracts/            # Sample contracts for dev/testing
 ├── .github/workflows/ci.yml    # Lint + typecheck + test on every push
 ├── Dockerfile                  # Python 3.13-slim + Tesseract, runs the web server
@@ -204,15 +211,18 @@ git clone https://github.com/LegendTejas/ClauseInsight.git
 cd ClauseInsight
 
 # 2. Virtual environment
-uv venv
+python -m venv .venv
 source .venv/bin/activate      # Windows: .venv\Scripts\activate
 
 # 3. Install
-uv pip install -r requirements.txt
+pip install -r requirements.txt
 
 # 4. Configure
 echo "OPENAI_API_KEY=your_api_key_here" > .env
 ```
+
+You can also skip local setup and use the live app at
+[clauseinsight.onrender.com](https://clauseinsight.onrender.com/).
 
 ### Run
 
@@ -223,7 +233,8 @@ python -m src.web.server
 Open http://127.0.0.1:8765 in your browser. The browser workspace supports PDF
 ingestion, multi-contract Q&A with citations, risk scanning, obligation and
 deadline extraction, contract selection, and removal. Configure `OPENAI_API_KEY`
-in `.env` before running analysis features.
+in `.env` before running analysis features. For scanned PDFs, install
+Tesseract as shown below (the Docker image already includes it).
 
 ### Test
 
@@ -231,6 +242,9 @@ in `.env` before running analysis features.
 pytest -m "not integration"     # unit tests only, no API calls
 pytest                          # everything, including live OpenAI calls
 ```
+
+There are 424 tests in total. 393 run offline with mocked API calls; 31 are
+integration tests that need a real `OPENAI_API_KEY`.
 
 ---
 
@@ -319,17 +333,27 @@ All OCR tunables are read from the environment (see [`.env.example`](.env.exampl
 
 The app is a standard-library HTTP server (`python -m src.web.server`) that
 reads `HOST` and `PORT` from the environment. The `Dockerfile` installs
-Python 3.13 and Tesseract, so scanned-PDF OCR works on hosts like Render.
+Python 3.13 and Tesseract, so scanned-PDF OCR works on the host.
 The `render.yaml` blueprint deploys it as a free Render web service.
 
-### Deploy on Render (free plan, Docker)
+### Live deployment
 
-1. Push this repo to GitHub.
+The app is live at **https://clauseinsight.onrender.com/** on the Render free
+plan (Singapore region, Docker runtime). Render redeploys automatically on
+every push to `main`. You can also start a deploy by hand: open the service in
+the Render dashboard and click **Manual Deploy > Deploy latest commit**.
+
+Visitors can paste their own OpenAI key in the app. If they do not, the app
+uses the service's `OPENAI_API_KEY`, so give that key a spending limit.
+
+### Deploy your own copy on Render (free plan, Docker)
+
+1. Fork or push this repo to GitHub.
 2. In the Render dashboard choose **New > Blueprint** and pick the repo.
    Render reads `render.yaml` and creates the `clauseinsight` web service.
-3. When asked, enter `OPENAI_API_KEY`. Do not use the local `.env` file.
+3. When asked, enter `OPENAI_API_KEY`. Do not upload the local `.env` file.
 4. Click **Apply**. The first build takes a few minutes.
-5. Open the service URL (`https://clauseinsight.onrender.com`).
+5. Open the service URL, for example `https://clauseinsight.onrender.com`.
 
 Or create it by hand: **New > Web Service**, runtime **Docker**, root
 directory empty, Dockerfile path `./Dockerfile`, health check path `/`,
@@ -373,7 +397,8 @@ at a time.
 
 ### Post-deploy checklist
 
-1. Start the server and open the app.
+1. Open the app (`https://clauseinsight.onrender.com/`). After a sleep, the
+   first load can take about a minute.
 2. Ingest a **scanned** (image-only) PDF, for example a typed contract
    photographed or re-exported as page images.
 3. Confirm the ingest result reports pages OCR'd and an average confidence,
@@ -397,10 +422,10 @@ Key technical trade-offs are documented in [`docs/adr/`](docs/adr/):
 
 ## 🧪 Testing
 
-- **280+ tests** across pipeline, retrieval, risk, and obligations modules
+- **420+ tests** (424 total): 393 offline unit tests and 31 live integration tests
 - Unit tests run with mocked LLM/search calls — fast, free, run in CI on every push
 - Integration tests (`pytest -m integration`) hit the real OpenAI API and are run manually
-- CI enforces lint (ruff + black), type checking (pyright), and a coverage floor via GitHub Actions
+- CI runs ruff, black, pyright (non-blocking), unit tests per module, and a coverage floor of 55% via GitHub Actions
 
 ---
 
@@ -419,6 +444,7 @@ Beyond the core parse → embed → retrieve → cite pipeline, ClauseInsight sh
 - **Scanned PDFs**: OCR runs per page via Tesseract, only on pages whose text layer yields fewer than `OCR_MIN_TEXT_CHARS` characters — text-layer pages are never re-OCR'd, so a partly-scanned contract keeps lossless text where it exists. OCR needs Tesseract installed; without it, image-only pages are reported as unscannable rather than silently returning nothing. Each OCR'd page records a mean word confidence, carried into chunk metadata and the ingest report, and pages below 70% are flagged — because OCR can misread a clause number or a figure while still returning plausible prose. Handwriting and badly skewed photos remain out of scope; see [ADR-004](docs/adr/ADR-004-ocr.md).
 - **Non-standard formatting**: contracts without numbered section headers fall back to paragraph-splitting, which can reduce citation precision slightly.
 - **Large contracts take longer**: a 100-page contract means a lot of batched LLM calls — scanning is safely rate-limited, so expect it to take longer, not to fail.
+- **Free hosting limits**: on the Render free plan, the app sleeps after 15 minutes without traffic, and `data/` resets on every restart or redeploy, so uploaded contracts must be added again after a cold start.
 ---
 
 ## 📄 License & Acknowledgements

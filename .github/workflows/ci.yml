@@ -12,7 +12,7 @@
 #                       (pipeline / retrieval / risk / obligations),
 #                       so the Actions checks list shows exactly which
 #                       part of the project passed or failed, instead
-#                       of one opaque "test" checkmark hiding ~290
+#                       of one opaque "test" checkmark hiding 390+
 #                       individual tests inside it. fail-fast: false —
 #                       one module failing doesn't cancel the others,
 #                       so you see the full picture in one run.
@@ -24,11 +24,6 @@
 #                       so a genuine test failure is reported by the
 #                       matrix job responsible, not buried in a
 #                       coverage job's log.
-#
-# NOTE: once tests/utils/ exists (added by the executive-summary
-# feature — see src/utils/executive_summary.py), add "utils" to the
-# matrix list below. Left out for now so this workflow doesn't fail
-# on a directory that isn't in every branch yet.
 # ──────────────────────────────────────────────────────────────────
 
 name: CI
@@ -89,7 +84,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [pipeline, retrieval, risk, obligations]
+        suite: [pipeline, retrieval, risk, obligations, utils, web]
 
     steps:
       - uses: actions/checkout@v4
