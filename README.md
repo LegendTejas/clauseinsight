@@ -122,7 +122,7 @@ flowchart TD
     class LLM_QA,LLM_RISK,LLM_OBLIG ext
 ```
 
-An architecture diagram can also be found in **[​docs/architecture_clauseinsight.pdf](​docs/architecture_clauseinsight.pdf)**
+An architecture diagram can also be found in **​docs/architecture_clauseinsight.pdf**
 
 ---
 
